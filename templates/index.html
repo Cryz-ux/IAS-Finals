@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Crypto Chatbot Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+/>
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+/>
+<style>
+:root {
+  --bg-gradient: radial-gradient(circle at top, #0f2027, #203a43 35%, #2c5364 70%);
+  --card-bg: rgba(14, 21, 38, 0.78);
+  --glass: rgba(255, 255, 255, 0.07);
+  --accent: #00f2fe;
+  --accent-2: #4facfe;
+  --bot-bubble: #d2f9ff;
+  --user-bubble: #4f2b5a;
+  --text-light: #f5f5f5;
+  --text-muted: #9fb3c8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.chat-shell {
+  width: min(960px, 100%);
+  display: grid;
+  gap: 1.2rem;
+}
+.hero-card {
+  background: var(--glass);
+  border-radius: 24px;
+  padding: 1.8rem;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: 0 25px 45px rgba(2, 10, 20, 0.6);
+}
+.hero-card i {
+  font-size: 3rem;
+  color: var(--accent);
+}
+.hero-text h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+  margin-bottom: 0.4rem;
+}
+.hero-text p {
+  margin: 0;
+  color: var(--text-muted);
+}
+.status-pill {
+  margin-top: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  background: rgba(79, 175, 254, 0.18);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: #cfe9ff;
+}
+.status-pill .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2dfdb9;
+  box-shadow: 0 0 8px #2dfdb9;
+}
+.chat-container {
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: 1.2rem;
+  height: 70vh;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 25px 45px rgba(2, 10, 20, 0.6);
+}
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+.chat-message {
+  display: flex;
+  margin-bottom: 18px;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+.chat-message .avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.chat-message.user {
+  justify-content: flex-end;
+}
+.chat-message.user .bubble {
+  background: var(--user-bubble);
+  color: #fff;
+  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 24px;
+}
+.chat-message.bot .bubble {
+  background: var(--bot-bubble);
+  color: #06263c;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 24px;
+}
+.bubble {
+  max-width: 75%;
+  padding: 0.95rem 1.15rem;
+  border-radius: 22px;
+  line-height: 1.45;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.25);
+  white-space: pre-line;
+}
+.download-btn {
+  margin-top: 0.55rem;
+  border: none;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  color: #06121f;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.download-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+.input-panel {
+  border-radius: 22px;
+  background: rgba(5, 10, 21, 0.85);
+  padding: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.input-panel input[type="text"] {
+  flex: 1;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fdfdfd;
+  border-radius: 18px;
+  padding: 0.8rem 1rem;
+}
+.input-panel input[type="file"] {
+  color: #c7d5e0;
+}
+.input-panel button {
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(120deg, var(--accent-2), var(--accent));
+  color: #06121f;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+}
+input:focus,
+button:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.35);
+}
+.typing {
+  animation: blink 1s infinite;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (max-width: 768px) {
+  body {
+    padding: 12px;
+  }
+  .chat-container {
+    height: 80vh;
+  }
+  .bubble {
+    max-width: 90%;
+  }
+}
+</style>
+</head>
+<body>
+<div class="chat-shell">
+  <section class="hero-card">
+    <i class="fas fa-shield-alt"></i>
+    <div class="hero-text">
+      <h1>Crypto Chatbot Assistant</h1>
+      <p>Layered ciphers • Integrity checks • File-ready bundles</p>
+      <div class="status-pill">
+        <span class="dot"></span>
+        Secure session active
+      </div>
+    </div>
+  </section>
+
+  <section class="chat-container">
+    <div class="chat-box" id="chat-box"></div>
+    <div class="input-panel">
+      <input type="text" id="user-input" placeholder="Say 'Encrypt' or 'Decrypt' to get started..." />
+      <input type="file" id="file-input" class="form-control" />
+      <button id="send-btn">
+        <i class="fas fa-paper-plane me-1"></i>
+        Send
+      </button>
+    </div>
+  </section>
+</div>
+
+<script>
+const chatBox = document.getElementById("chat-box");
+const userInput = document.getElementById("user-input");
+const fileInput = document.getElementById("file-input");
+const sendBtn = document.getElementById("send-btn");
+
+let typingIndicator = null;
+
+function appendMessage(sender, text, filePayload = null) {
+  const wrapper = document.createElement("div");
+  wrapper.classList.add("chat-message", sender);
+
+  if (sender === "bot") {
+    const avatar = document.createElement("div");
+    avatar.classList.add("avatar");
+    avatar.innerHTML = '<i class="fas fa-robot"></i>';
+    wrapper.appendChild(avatar);
+  }
+
+  const bubble = document.createElement("div");
+  bubble.classList.add("bubble");
+  bubble.textContent = text;
+  wrapper.appendChild(bubble);
+
+  if (filePayload) {
+    const btn = document.createElement("button");
+    btn.className = "download-btn";
+    btn.textContent = `Download ${filePayload.filename}`;
+    btn.addEventListener("click", () => downloadFile(filePayload));
+    bubble.appendChild(document.createElement("br"));
+    bubble.appendChild(btn);
+  }
+
+  chatBox.appendChild(wrapper);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function showTyping() {
+  if (typingIndicator) return;
+  typingIndicator = document.createElement("div");
+  typingIndicator.className = "chat-message bot";
+  typingIndicator.innerHTML = `
+    <div class="avatar"><i class="fas fa-robot"></i></div>
+    <div class="bubble typing">...</div>
+  `;
+  chatBox.appendChild(typingIndicator);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function hideTyping() {
+  if (typingIndicator) {
+    typingIndicator.remove();
+    typingIndicator = null;
+  }
+}
+
+function sendMessage() {
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      appendMessage("user", `📄 Uploaded file: ${file.name}`);
+      sendToServer(e.target.result, true, file.name);
+      fileInput.value = "";
+    };
+    reader.readAsText(file);
+    return;
+  }
+
+  const message = userInput.value.trim();
+  if (!message) return;
+  appendMessage("user", message);
+  sendToServer(message, false, "message.txt");
+  userInput.value = "";
+}
+
+function sendToServer(message, isFile = false, filename = "file.txt") {
+  showTyping();
+  fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, is_file: isFile, filename }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      hideTyping();
+      const payload = data.file_content
+        ? { content: data.file_content, filename: data.filename || "file.txt" }
+        : null;
+      appendMessage("bot", data.response, payload);
+    })
+    .catch(() => {
+      hideTyping();
+      appendMessage("bot", "⚠️ Something went wrong. Please try again.");
+    });
+}
+
+function downloadFile({ content, filename }) {
+  fetch("/download", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content, filename }),
+  })
+    .then((res) => res.blob())
+    .then((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+}
+
+sendBtn.addEventListener("click", sendMessage);
+userInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
+
+appendMessage(
+  "bot",
+  "👋 Welcome! I'm your Crypto Chatbot Assistant.\n\nWould you like to **Encrypt** or **Decrypt** a message today?"
+);
+</script>
+</body>
+</html>
